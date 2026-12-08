@@ -17,6 +17,7 @@ jobs:
   api-build-test:
     name: api-build-test
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: src/api-dotnet
@@ -40,11 +41,20 @@ jobs:
         run: |
           dotnet restore
           dotnet build --no-restore -warnaserror
-          dotnet test --no-build
+          dotnet test --no-build --logger "trx;LogFileName=api-test-results.trx" --results-directory TestResults
+      - name: Upload .NET test results
+        if: always() && steps.check-dotnet.outputs.found == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-results
+          path: src/api-dotnet/TestResults/
+          if-no-files-found: ignore
+          retention-days: 14
 
   web-build-test:
     name: web-build-test
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: src/web-angular
@@ -72,10 +82,21 @@ jobs:
           npm run lint
           npm run build
           npm test -- --watch=false
+      - name: Upload Angular test/coverage artifacts
+        if: always() && steps.check-web.outputs.found == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-test-results
+          path: |
+            src/web-angular/coverage/
+            src/web-angular/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
 
   infra-bicep-lint:
     name: infra-bicep-lint
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Check Bicep templates and validate
@@ -90,3 +111,13 @@ jobs:
             echo "Building $f"
             az bicep build --file "$f" --stdout >/dev/null
           done
+
+  dependency-review:
+    name: dependency-review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependency Review
+        uses: actions/dependency-review-action@v4
