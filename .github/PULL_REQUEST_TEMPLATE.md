@@ -1,3 +1,4 @@
+<!-- File: .github/pull_request_template.md -->
 ## Linked Issue
 Closes #
 
@@ -17,12 +18,17 @@ Closes #
 - **Risks & Mitigations:** <!-- Key risks and how blast radius is bounded -->
 - **Rollback / Escalation Plan:** <!-- Revert steps or human escalation trigger/owner (required for Medium/High risk) -->
 
+## Decisions & Handoffs
+- **Decision(s) & Rationale:** <!-- Key trade-offs or plan updates made during execution -->
+- **Reviewer / Next Owner:** <!-- @mention responsible reviewer or escalation owner -->
+
 ## Verification Evidence
 - **Checks Run:** <!-- `dotnet build/test`, `npm run lint/build/test`, `az bicep build` -->
 - **Workflow Run(s) & Artifact(s):** <!-- Links to GitHub Actions runs and uploaded artifacts -->
-- **Security / Scan Notes:** <!-- Secret scanning, dependency/code scan notes, or N/A -->
+- **Security / Scan Notes:** <!-- Secret scanning, CodeQL/dependency scan notes, or N/A -->
 
 ## Review Checklist
-- [ ] Changes stay within scoped plan and linked issue
+- [ ] Plan reviewed and approved; changes stay within scope (no context drift)
 - [ ] Canonical entity names and `ArtistId` tenancy match `docs/specification.md`
-- [ ] `CODEOWNERS` review completed for sensitive paths and human approval granted before merge
+- [ ] Required checks satisfied and evidence linked
+- [ ] `CODEOWNERS` review and human approval completed before merge
