@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  api-build-test:
+    name: api-build-test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/api-dotnet
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check .NET project presence
+        id: check-dotnet
+        run: |
+          if ls *.sln >/dev/null 2>&1 || ls **/*.csproj >/dev/null 2>&1; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "No .NET solution or project found yet under src/api-dotnet; skipping build/test."
+          fi
+      - uses: actions/setup-dotnet@v4
+        if: steps.check-dotnet.outputs.found == 'true'
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore, build, and test
+        if: steps.check-dotnet.outputs.found == 'true'
+        run: |
+          dotnet restore
+          dotnet build --no-restore -warnaserror
+          dotnet test --no-build
+
+  web-build-test:
+    name: web-build-test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/web-angular
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Angular project presence
+        id: check-web
+        run: |
+          if [ -f package.json ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "No package.json found yet under src/web-angular; skipping lint/build/test."
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.check-web.outputs.found == 'true'
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: src/web-angular/package-lock.json
+      - name: Install, lint, build, and test
+        if: steps.check-web.outputs.found == 'true'
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+          npm test -- --watch=false
+
+  infra-bicep-lint:
+    name: infra-bicep-lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Bicep templates and validate
+        run: |
+          shopt -s globstar nullglob
+          files=(infra/**/*.bicep)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No .bicep files found yet under infra/; skipping Bicep build."
+            exit 0
+          fi
+          for f in "${files[@]}"; do
+            echo "Building $f"
+            az bicep build --file "$f" --stdout >/dev/null
+          done
