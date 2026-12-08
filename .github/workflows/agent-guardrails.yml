@@ -1,0 +1,61 @@
+name: Agent Guardrails
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  plan-gate:
+    name: plan-gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate PR plan, risk level, and high-risk rollback/escalation
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+
+          body = (os.environ.get("PR_BODY") or "").strip()
+          if not body:
+              print("FAIL: Pull request body is empty.", file=sys.stderr)
+              sys.exit(1)
+
+          plan_match = re.search(r"(?im)^##\s+Execution Plan\s*\n(.*?)(?=^##\s+|\Z)", body, re.S)
+          if not plan_match:
+              print("FAIL: Missing '## Execution Plan' section in PR body.", file=sys.stderr)
+              sys.exit(1)
+
+          plan_lines = [
+              line.strip() for line in plan_match.group(1).splitlines()
+              if line.strip() and not line.strip().startswith("<!--")
+          ]
+          if not plan_lines:
+              print("FAIL: '## Execution Plan' section has no concrete content.", file=sys.stderr)
+              sys.exit(1)
+
+          risk_match = re.search(r"(?im)^##\s+Risk Level\s*\n(.*?)(?=^##\s+|\Z)", body, re.S)
+          if not risk_match:
+              print("FAIL: Missing '## Risk Level' section in PR body.", file=sys.stderr)
+              sys.exit(1)
+
+          risk_text = "\n".join(
+              line for line in risk_match.group(1).splitlines()
+              if not line.strip().startswith("<!--")
+          )
+          levels = re.findall(r"\b(Low|Medium|High)\b", risk_text, re.I)
+          if not levels:
+              print("FAIL: Specify a Risk Level (Low, Medium, or High) under '## Risk Level'.", file=sys.stderr)
+              sys.exit(1)
+
+          top_level = levels[-1].capitalize()
+          if top_level in ("Medium", "High") and not re.search(r"(?i)rollback|escalation", risk_text):
+              print(f"FAIL: {top_level}-risk PRs must include a Rollback / Escalation Plan.", file=sys.stderr)
+              sys.exit(1)
+
+          print(f"PASS: Plan gate satisfied (Risk Level: {top_level}).")
+          PY
