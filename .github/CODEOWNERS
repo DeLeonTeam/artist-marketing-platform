@@ -1,0 +1,16 @@
+# Order matters: the last matching pattern takes precedence.
+# Enable "Require review from Code Owners" in the main branch ruleset so these paths are enforced.
+
+# Default owner for everything in the repository
+*                                        @juandeleont
+
+# High-risk governance, automation, and infrastructure paths
+/.github/CODEOWNERS                      @juandeleont
+/.github/workflows/                      @juandeleont
+/.github/agents/                         @juandeleont
+/.github/hooks/                          @juandeleont
+/infra/                                  @juandeleont
+
+# High-risk security, tenancy, and token-handling modules
+/src/api-dotnet/Modules/Identity/        @juandeleont
+/src/api-dotnet/Modules/DspIntegrations/ @juandeleont
