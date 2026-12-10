@@ -1,4 +1,3 @@
-<!-- File: .github/pull_request_template.md -->
 ## Linked Issue
 Closes #
 
