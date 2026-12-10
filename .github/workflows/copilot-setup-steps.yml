@@ -1,0 +1,66 @@
+# File: .github/workflows/copilot-setup-steps.yml
+name: Copilot Setup Steps
+
+# Allows testing changes to this setup workflow on PRs and manually via Actions.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+  pull_request:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+
+permissions:
+  contents: read
+
+jobs:
+  # Job name must be exactly 'copilot-setup-steps' for Copilot cloud agent to recognize it.
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Restore .NET dependencies
+        working-directory: src/api-dotnet
+        run: |
+          shopt -s globstar nullglob
+          projects=(*.sln **/*.csproj)
+          if [ "${#projects[@]}" -gt 0 ]; then
+            dotnet restore
+          else
+            echo "No .NET solution or project found yet under src/api-dotnet; skipping restore."
+          fi
+
+      - name: Install Angular dependencies
+        working-directory: src/web-angular
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          elif [ -f package.json ]; then
+            npm install
+          else
+            echo "No package.json found yet under src/web-angular; skipping npm install."
+          fi
+
+      - name: Pre-pull PostgreSQL image for Testcontainers
+        run: |
+          if command -v docker >/dev/null 2>&1; then
+            docker pull postgres:16-alpine
+          else
+            echo "Docker not available on this runner; skipping image pre-pull."
+          fi
+          
