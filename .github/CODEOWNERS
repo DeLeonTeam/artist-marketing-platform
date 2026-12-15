@@ -9,8 +9,5 @@
 /.github/workflows/                      @juandeleont
 /.github/agents/                         @juandeleont
 /.github/hooks/                          @juandeleont
+/.github/skills/                         @juandeleont
 /infra/                                  @juandeleont
-
-# High-risk security, tenancy, and token-handling modules
-/src/api-dotnet/Modules/Identity/        @juandeleont
-/src/api-dotnet/Modules/DspIntegrations/ @juandeleont
