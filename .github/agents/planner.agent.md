@@ -1,21 +1,11 @@
 ---
 name: planner
 description: Read-only technical planner that produces structured vertical-slice execution plans from docs/specification.md and GitHub Issues before any code is written.
-applyTo:
-  - 'docs/**'
-  - 'src/**'
-  - 'tests/**'
-  - 'infra/**'
 tools:
-  - read_file
-  - search_files
-agents:
-  - backend-dotnet
-handoffs:
-  - label: Start Backend Implementation
-    agent: backend-dotnet
-    prompt: Implement the approved Execution Plan strictly within the listed paths, enforce ArtistId tenancy and RBAC, and run dotnet build/test verification.
-    send: false
+  - read
+  - search
+  - github/*
+  - context7/*
 ---
 
 # Planner Agent — Artist Marketing Platform

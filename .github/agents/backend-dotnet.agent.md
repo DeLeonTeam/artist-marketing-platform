@@ -1,14 +1,13 @@
 ---
 name: backend-dotnet
 description: Implements ASP.NET Core modular monolith vertical slices, EF Core/PostgreSQL migrations, and xUnit + Testcontainers tests within src/api-dotnet/ and tests/api-tests/.
-applyTo:
-  - 'src/api-dotnet/**'
-  - 'tests/api-tests/**'
 tools:
-  - read_file
-  - search_files
-  - edit_files
-  - run_in_terminal
+  - read
+  - search
+  - edit
+  - execute
+  - github/*
+  - context7/*
 ---
 
 # Backend .NET Agent — Artist Marketing Platform
