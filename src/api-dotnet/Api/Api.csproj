@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <UserSecretsId>ArtistMarketingPlatform-Api-fcae3d54-48d4-4fb2-a9ed-c0f4d16d8bb7</UserSecretsId>
+    <OpenApiDocumentsDirectory>openapi</OpenApiDocumentsDirectory>
+    <OpenApiGenerateDocuments>true</OpenApiGenerateDocuments>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="EFCore.NamingConventions" Version="10.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.7" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.7">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.7">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.7" />
+    <PackageReference Include="Microsoft.OpenApi" Version="2.13.1" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
+  </ItemGroup>
+
+  <Target Name="NormalizeOpenApiDocumentName" AfterTargets="GenerateOpenApiDocuments">
+    <Copy
+      Condition="Exists('$(OpenApiDocumentsDirectory)/$(MSBuildProjectName).json')"
+      SourceFiles="$(OpenApiDocumentsDirectory)/$(MSBuildProjectName).json"
+      DestinationFiles="$(OpenApiDocumentsDirectory)/v1.json" />
+    <Delete
+      Condition="Exists('$(OpenApiDocumentsDirectory)/$(MSBuildProjectName).json')"
+      Files="$(OpenApiDocumentsDirectory)/$(MSBuildProjectName).json" />
+  </Target>
+
+</Project>
