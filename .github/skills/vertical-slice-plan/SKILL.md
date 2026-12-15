@@ -1,8 +1,8 @@
 ---
+name: vertical-slice-plan
 description: Generate a reviewable vertical-slice Execution Plan from a GitHub Issue and docs/specification.md
-agent: planner
+disable-model-invocation: true
 ---
-
 Analyze the target GitHub Issue and the corresponding section of `docs/specification.md`.
 
 Produce a concise, reviewable **Plan-First** specification formatted to drop directly into `.github/pull_request_template.md`:
