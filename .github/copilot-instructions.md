@@ -18,7 +18,7 @@ Keep changes strictly scoped to the linked GitHub Issue and PR plan. Refer to `d
 
 ## Risk-Based Autonomy & Escalation
 - **Read-only:** Triage, codebase exploration, root-cause analysis, and drafting plans/issues without modifying files.
-- **Propose-only (branch + PR):** Scoped changes in an isolated branch (`agent/<type>/<issue-or-topic>`) submitted via pull request using `.github/PULL_REQUEST_TEMPLATE.md`. Never push directly to `main`; human approval is always required before merge.
+- **Propose-only (branch + PR):** Scoped changes in an isolated branch (`agent/<type>/<issue-or-topic>`) submitted via pull request using `.github/pull_request_template.md`. Never push directly to `main`; human approval is always required before merge.
 - **Human-authorized:** Changes to `.github/workflows/`, `.github/agents/`, `.github/hooks/`, `infra/`, `src/api-dotnet/Modules/Identity/`, `src/api-dotnet/Modules/DspIntegrations/`, and EF Core migrations require explicit human review.
 - **Bounded retries:** Stop automated iteration and escalate to a human with a concise summary (what was tried, what failed, and next options) if a required check fails twice with the same error or a PR still conflicts after two rebase attempts.
 
