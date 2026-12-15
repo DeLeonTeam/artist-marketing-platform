@@ -1,0 +1,91 @@
+name: Vertical Slice
+description: Define a product requirement or user story with clear business acceptance criteria.
+title: "[Feature]: "
+labels: ["vertical-slice"]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe **what** needs to be built and **why**. Technical design, affected file paths, risk level, and rollback steps will be defined by the Planner during technical planning and recorded in the Pull Request.
+
+  - type: dropdown
+    id: feature-area
+    attributes:
+      label: Feature Area
+      description: Product area this requirement belongs to.
+      options:
+        - Platform Foundation (Technical Enabler)
+        - Accounts, Teams & Permissions
+        - Artist Profiles & Workspaces
+        - Bio Landing Pages
+        - Pre-Save & Smart Link Campaigns
+        - Streaming Service Integrations (DSPs)
+        - Retargeting Pixels & Privacy Consent
+        - Analytics & Fan Directory
+    validations:
+      required: true
+
+  - type: input
+    id: spec-reference
+    attributes:
+      label: Specification Reference
+      description: Reference the relevant section(s) in docs/specification.md.
+      placeholder: "e.g., docs/specification.md §2.2, §2.3"
+    validations:
+      required: true
+
+  - type: textarea
+    id: user-story
+    attributes:
+      label: User Story & Goal
+      description: Who needs this and what outcome should it achieve?
+      placeholder: |
+        As a(n) [Owner / Admin / Editor / Viewer / Fan],
+        I want to [action],
+        so that [outcome].
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Functional Acceptance Criteria
+      description: Observable behaviors that prove this requirement is complete (no code or CI details needed).
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: permissions-and-privacy
+    attributes:
+      label: Roles, Access & Privacy Rules
+      description: Which user roles can perform this action, any artist-workspace boundaries, or fan consent/privacy expectations (or N/A).
+      placeholder: |
+        - Allowed roles: Owner, Admin
+        - Restricted to the active artist workspace: Yes
+        - Privacy / consent notes: ...
+    validations:
+      required: false
+
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of Scope
+      description: Related capabilities intentionally deferred to other issues.
+      placeholder: |
+        - ...
+    validations:
+      required: false
+
+  - type: input
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: Other issues that must be completed first (or "None").
+      placeholder: "e.g., #4 (or None)"
+    validations:
+      required: false
+      
